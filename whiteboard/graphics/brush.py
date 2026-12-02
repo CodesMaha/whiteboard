@@ -14,9 +14,11 @@ class Brush:
         self.display = display
         self.set_reset_preview()
         self.is_drawing = False
+        self.is_erasing = False
+        """ decides if self.colour == black (bg) """
+        self._size = display.height // 100
         self.colour = colour["white"]
-        """ colour of brush texture """
-        self.size = display.height // 100
+        self.colour_before_erase = self.colour
         self.is_size_incr = 0
         """ 0 False; 1 True; -1 decr for self.size """
 
@@ -50,6 +52,22 @@ class Brush:
 
         incr = incr or Brush.SIZE_INCR
         self.size += self.is_size_incr * ceil(min(incr * (self.size / 20) ** 1.8, 10))
+
+    @property
+    def colour(self) -> tuple[int, int, int]:
+        """ colour of brush texture """
+        return self._colour
+    @colour.setter
+    def colour(self, new: tuple[int, int, int]):
+        self.is_erasing = False
+        self._colour = new
+        self.colour_before_erase = self.colour
+        self.update_texture()
+
+    def toggle_erase(self) -> None:
+        self.is_erasing = not self.is_erasing
+        self._colour = colour["black"] if self.is_erasing else self.colour_before_erase
+        self.update_texture() # since not using property
 
     @staticmethod
     def dist(p0: P, p1: P) -> float: return (p0 - p1).length()

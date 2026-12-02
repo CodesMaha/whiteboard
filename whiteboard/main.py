@@ -1,7 +1,6 @@
 """ where the entrypoint for pygbag lies by default """
 
 from config import colour, emscripten
-from graphics import Brush
 from logic import *
 import asyncio
 import pygame
@@ -27,16 +26,16 @@ class App:
         window.canvas.style.width = f"{display.width}px"
         window.canvas.style.height = f"{display.height}px"
         window.canvas.style.imageRendering = "pixelated"
-        brush = Brush(display) # TODO: better mobile/touchscreen detection 
-        if window.screen.width < window.screen.height: # mobile
-            self.events = TouchscreenEventHandler(display, brush, window)
-        else: self.events = WebEventHandler(display, brush, window)
+        # TODO: better mobile/touchscreen detection 
+        if window.screen.width < window.screen.height:
+            self.events = TouchscreenEventHandler(display, window)
+        else: self.events = WebEventHandler(display, window)
 
     def native_setup(self) -> None:
         """ extra init for native, local, or direct interpret """
         pygame.display.set_icon(pygame.image.load("favicon.png"))
-        display = pygame.display.set_mode((1066, 600)); display.fill(colour["black"])
-        brush = Brush(display); self.events = EventHandler(display, brush)
+        display = pygame.display.set_mode((960, 540)); display.fill(colour["black"])
+        self.events = EventHandler(display)
 
     def step(self):
         """ inside usual main loop; sleep outside """
@@ -60,6 +59,8 @@ class App:
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 self.events.mousebuttondown(event)
+            if event.type == pygame.MOUSEMOTION:
+                self.events.mousemotion(event)
             if event.type == pygame.MOUSEBUTTONUP:
                 self.events.mousebuttonup(event)
 

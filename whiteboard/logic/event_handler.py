@@ -2,32 +2,74 @@
 
 import pygame
 from logic.key_gesture import KeypressHandler, GestureHandler
-from graphics import Brush
+from config import colour
+from logic.elms_init import Elm, init_elms
+from graphics import Brush, Sidebar
 
 class EventHandler:
     """ handle native events (acting as base class) """
     FPS = 120
-    def __init__(self, display: pygame.Surface, brush: Brush):
-        self.display, self.brush = display, brush
+    def __init__(self, display: pygame.Surface):
+        self.display, self.brush = display, Brush(display)
+        self.sidebar = Sidebar(self.display) # ui_update
+        self.sidebar.add_elms(*init_elms(self.display.width // 36))
+        self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
         self.keypresses = KeypressHandler(self)
+
+    def ui_update(self) -> None:
+        """ calls after ui interaction """
+        for id in self.sidebar.clicked:
+            if id is Elm.HIDE:
+                self.brush.reset_preview()
+                self.brush.set_reset_preview()
+                self.sidebar.toggle_hide()
+            if id is Elm.CLEAR:
+                self.display.fill(colour["black"])
+                self.brush.set_reset_preview()
+            if id is Elm.ERASE:
+                self.brush.toggle_erase()
+                self.sidebar.toggle_elm_surf_by_id(Elm.ERASE)
+            if id is Elm.HUE:
+                self.brush.colour = self.sidebar.slider.get_rgb()
+        self.sidebar.clear_clicked()
 
     def update(self) -> None:
         """ custom calls (flip and sleep outside) """
+        self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
         self.brush.draw_preview()
         self.brush.is_size_incr = 0
+        self.sidebar.draw()
 
     def mousewheel(self, event: pygame.Event) -> None:
         if event.touch: return
         self.brush.is_size_incr = event.y
 
     def mousebuttondown(self, event: pygame.Event) -> None:
-        if (event.button in {4, 5}) or (event.touch): return
+        if event.touch: return
+        if event.button in {4, 5}: # shouldnt be able to scroll on btns
+            self.sidebar.clear_clicked(); return
         self.brush.is_drawing = True
+        # not when interacting with sidebar
+        self.sidebar.mousebuttonup(event)
+        if self.sidebar.clicked:
+            self.brush.is_drawing = False
+            self.sidebar.clear_clicked() # but reset until actual
+        self.sidebar.mousebuttondown(event)
+
+    def mousemotion(self, event: pygame.Event) -> None:
+        if event.touch: return
+        self.sidebar.mousemotion(event)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
         if event.touch: return
+        # set to non-erase ("white")
+        if self.sidebar.slider.is_sliding: 
+            self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True)
+        # dont interact just after drawing
+        if self.brush.is_drawing is False:
+            self.sidebar.mousebuttonup(event)
         self.brush.is_drawing = False
 
     def keydown(self, event: pygame.Event) -> None:
@@ -48,8 +90,8 @@ class EventHandler:
 class WebEventHandler(EventHandler):
     """ handle web events (from pygbag) """
     FPS = 60 # browser limit
-    def __init__(self, display: pygame.Surface, brush: Brush, window):
-        super().__init__(display, brush)
+    def __init__(self, display: pygame.Surface, window):
+        super().__init__(display)
         self.window = window
 
     def keydown(self, event):
@@ -58,27 +100,41 @@ class WebEventHandler(EventHandler):
 
 class TouchscreenEventHandler(WebEventHandler):
     """ handle web and touchscreen events (from pygbag) """
-    def __init__(self, display, brush, window):
-        super().__init__(display, brush, window)
+    def __init__(self, display, window):
+        super().__init__(display, window)
+        # overwrite the ui
+        self.sidebar = Sidebar(display)
+        self.sidebar.add_elms(*init_elms(self.display.height // 16))
+        self.sidebar.init_bottom(self.display.height - self.display.height // 16, self.display.height // 48)
         # dict[finger_id, tuple[dx, dy]] from fingermotion
         self.fingers: dict[int, tuple[int, int] | None] = {}
         self.gestures = GestureHandler(self)
 
     def update(self):
+        self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
         if self.brush.is_size_incr: # when not drawing
             self.brush.draw_preview()
+        self.sidebar.draw()
 
     def fingerdown(self, event: pygame.Event):
         self.fingers[event.finger_id] = None
         self.brush.is_drawing = len(self.fingers) == 1 # dot (single click)
+        # not when interacting with sidebar
+        self.sidebar.all_fingers_up(event)
+        if self.sidebar.clicked:
+            self.brush.is_drawing = False
+            self.sidebar.clear_clicked()
+        self.sidebar.fingerdown(event)
+        if len(self.fingers) == 4:
+            self.gestures.fingerdown_4(event)
 
     def fingermotion(self, event):
         self.fingers[event.finger_id] = event.dx, event.dy
-        self.brush.is_drawing = len(self.fingers) == 1
         if len(self.fingers) == 3:
             self.gestures.fingermotion_3(event)
+        self.sidebar.fingermotion(event)
 
     def multigesture(self, event):
         if event.pinched == 0.0: return
@@ -88,7 +144,13 @@ class TouchscreenEventHandler(WebEventHandler):
 
     def fingerup(self, event):
         self.fingers.pop(event.finger_id, None)
-        # at least one finger to draw
-        if len(self.fingers) == 0:
-            self.brush.is_drawing = False
-            self.brush.is_size_incr = 0
+
+        # at least one finger
+        if len(self.fingers) > 0: return
+        self.brush.is_size_incr = 0
+        if self.sidebar.slider.is_sliding:
+            self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True) # non-erase
+        if self.brush.is_drawing is False:
+            self.sidebar.all_fingers_up(event)
+        self.brush.is_drawing = False
+

@@ -16,7 +16,11 @@ this project is still under development, which means new features are still unde
 | feature | desktop | mobile |
 | ------- | ------- | ------ |
 | brush size adjustment | scrolling up or down | zooming in or out |
-| clearing canvas | backspace or delete | swiping three fingers down |
+| brush hue adjustment | ui menu (clicking gray button) |
+| toggle eraser | zero key | tapping with four fingers |
+| clear canvas | backspace or delete | swiping three fingers down |
+
+please do feel free to open issues for or discuss new features or off behaviour. this especially goes for mobile, because extended testing on mobile is difficult for me.
 
 # building
 although the static build should already be [hosted online](https://mahacodes.codeberg.page/whiteboard/) using [Codeberg Pages](https://docs.codeberg.org/codeberg-pages/), this is a way to rebuild it locally.
@@ -35,6 +39,8 @@ uv run python -m pygbag whiteboard
 > if there is undesired scaling applied to the contents, refresh the tab.
 
 alternatively, the [`./src/main.py`](./src/main.py) file can be interpreted natively.
+
+"i want to access my build on another device connected to the same Wi-Fi": use your IPv4 addr as the bind addr (`--bind`) then access the default port `8000` through `http://ADDR:8000`.
 
 # dependencies
 * `pygame-ce` as the graphical library of choice.
