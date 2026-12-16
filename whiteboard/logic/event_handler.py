@@ -11,20 +11,12 @@ class EventHandler:
     FPS = 120
     def __init__(self, display: pygame.Surface):
         self.display = display
-        self.brush = Brush(display); self.undo = UndoStack(self.brush)
+        self.brush, self.undo = Brush(display), UndoStack(display)
+        self.noui_display = self.display.copy() # canvas behind ui features
         self.sidebar = Sidebar(self.display) # ui_update
         self.sidebar.add_elms(*init_elms(self.display.width // 36))
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
         self.keypresses = KeypressHandler(self)
-
-    def _set_is_removing_sidebar(self) -> None:
-        """ used in ui_update for undo/redo """
-        if self.sidebar.hide:
-            self.undo.on_sidebar_hide()
-        else:
-            self.undo.on_sidebar_unhide(
-                self.sidebar.before_hide, self.sidebar.rect_base
-            )
 
     def ui_update(self) -> None:
         """ calls after ui interaction """
@@ -33,7 +25,6 @@ class EventHandler:
                 self.brush.reset_preview()
                 self.brush.set_reset_preview()
                 self.sidebar.toggle_hide()
-                self._set_is_removing_sidebar()
             if id is Elm.CLEAR:
                 self.display.fill(colour["black"])
                 self.brush.set_reset_preview()
@@ -52,6 +43,9 @@ class EventHandler:
         self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
+        self.noui_display = self.brush._pre_preview
+        if not self.sidebar.hide:
+            self.noui_display.blit(self.sidebar.before_hide, self.sidebar.rect_base)
         self.brush.draw_preview()
         self.brush.is_size_incr = 0
         self.sidebar.draw()
@@ -78,7 +72,7 @@ class EventHandler:
 
     def mousebuttonup(self, event: pygame.Event) -> None:
         if event.button in {4, 5}: return
-        self.undo.mousebuttonup(event)
+        self.undo.set_canvas(self.noui_display)
         if event.touch: return
         # set to non-erase ("white")
         if self.sidebar.slider.is_sliding: 
