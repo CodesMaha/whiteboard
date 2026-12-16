@@ -8,7 +8,6 @@ if TYPE_CHECKING:
     from whiteboard.logic.elms_init import Elm
 
 import pygame
-
 from config import colour, slider_sv
 from colorsys import hsv_to_rgb
 

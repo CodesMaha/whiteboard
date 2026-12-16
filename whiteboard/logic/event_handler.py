@@ -10,7 +10,8 @@ class EventHandler:
     """ handle native events (acting as base class) """
     FPS = 120
     def __init__(self, display: pygame.Surface):
-        self.display, self.brush, self.undo = display, Brush(display), UndoStack(display)
+        self.display = display
+        self.brush = Brush(display); self.undo = UndoStack(self.brush)
         self.sidebar = Sidebar(self.display) # ui_update
         self.sidebar.add_elms(*init_elms(self.display.width // 36))
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
@@ -41,8 +42,7 @@ class EventHandler:
         self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
-        if not self.brush.is_drawing:
-            self.brush.draw_preview()
+        self.brush.draw_preview()
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 

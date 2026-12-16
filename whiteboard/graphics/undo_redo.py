@@ -1,5 +1,9 @@
 """ linear stacks for undo/redo feature """
 
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from whiteboard.graphics.brush import Brush
+
 import pygame
 from collections import deque
 from functools import partial
@@ -7,13 +11,13 @@ from config import undo_max
 
 class UndoStack:
     """ linear stacks for undo/redo feature """
-    def __init__(self, display: pygame.Surface):
-        self.display = display
+    def __init__(self, brush: 'Brush'):
+        self.brush, self.display = brush, brush.display
         self._redo_stack: deque[partial[None]] = deque(maxlen=undo_max)
         self._undo_stack = self._redo_stack.copy()
         # empty canvas should be idx 0
         self._undo_stack: list[partial[None]] = deque(maxlen=undo_max)
-        self.current = partial(self.do, surf=display.copy())
+        self.current = partial(self.do, surf=self.display.copy())
 
     def do(self, surf: pygame.Surface) -> None:
         """ blit surf onto .display (create partial of this) """
@@ -23,7 +27,7 @@ class UndoStack:
         """ store canvas state """
         if self._redo_stack: self._redo_stack.clear()
         self._undo_stack.append(self.current)
-        self.current = partial(self.do, surf=self.display.copy())
+        self.current = partial(self.do, surf=self.brush._pre_preview)
 
     def undo(self) -> None:
         """ redo append current; blit from undo """
