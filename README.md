@@ -17,7 +17,7 @@ this project is still under development, which means new features are still unde
 | ------- | ------- | ------ |
 | brush size adjustment | scrolling up or down | zooming in or out |
 | brush hue adjustment | ui menu (clicking gray button) |
-| toggle eraser | zero key | tapping with four fingers |
+| toggle eraser | e key | tapping with four fingers |
 | clear canvas | backspace or delete | swiping three fingers down |
 
 please do feel free to open issues for or discuss new features or off behaviour. this especially goes for mobile, because extended testing on mobile is difficult for me.

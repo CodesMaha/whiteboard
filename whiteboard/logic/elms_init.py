@@ -14,6 +14,7 @@ class Elm(IntEnum):
     HIDE = auto()
     CLEAR = auto()
     ERASE = auto() # toggle erase
+    WHITE = auto()
     HUE = auto()
 
 def get_dir() -> str:

@@ -29,6 +29,9 @@ class EventHandler:
             if id is Elm.ERASE:
                 self.brush.toggle_erase()
                 self.sidebar.toggle_elm_surf_by_id(Elm.ERASE)
+            if id is Elm.WHITE:
+                self.brush.colour = colour["white"]
+                self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True) # non-erase
             if id is Elm.HUE:
                 self.brush.colour = self.sidebar.slider.get_rgb()
         self.sidebar.clear_clicked()
@@ -153,4 +156,3 @@ class TouchscreenEventHandler(WebEventHandler):
         if self.brush.is_drawing is False:
             self.sidebar.all_fingers_up(event)
         self.brush.is_drawing = False
-

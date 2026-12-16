@@ -19,7 +19,7 @@ class KeypressHandler:
         if event.key in (pygame.K_BACKSPACE, pygame.K_DELETE): # clear
             self.events.display.fill(colour["black"])
             self.events.brush.set_reset_preview()
-        if event.key == pygame.K_0: # toggle erase
+        if event.key == pygame.K_e: # toggle erase
             self.events.brush.toggle_erase()
             self.events.sidebar.toggle_elm_surf_by_id(Elm.ERASE)
 
