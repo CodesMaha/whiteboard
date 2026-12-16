@@ -17,6 +17,15 @@ class EventHandler:
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
         self.keypresses = KeypressHandler(self)
 
+    def _set_is_removing_sidebar(self) -> None:
+        """ used in ui_update for undo/redo """
+        if self.sidebar.hide:
+            self.undo.on_sidebar_hide()
+        else:
+            self.undo.on_sidebar_unhide(
+                self.sidebar.before_hide, self.sidebar.rect_base
+            )
+
     def ui_update(self) -> None:
         """ calls after ui interaction """
         for id in self.sidebar.clicked:
@@ -24,6 +33,7 @@ class EventHandler:
                 self.brush.reset_preview()
                 self.brush.set_reset_preview()
                 self.sidebar.toggle_hide()
+                self._set_is_removing_sidebar()
             if id is Elm.CLEAR:
                 self.display.fill(colour["black"])
                 self.brush.set_reset_preview()

@@ -18,16 +18,31 @@ class UndoStack:
         # empty canvas should be idx 0
         self._undo_stack: list[partial[None]] = deque(maxlen=undo_max)
         self.current = partial(self.do, surf=self.display.copy())
+        self.is_removing_sidebar = False
+        """ remove sidebar from canvas before storing """
 
     def do(self, surf: pygame.Surface) -> None:
         """ blit surf onto .display (create partial of this) """
         self.display.blit(surf, (0, 0))
 
+    def on_sidebar_hide(self) -> None:
+        """ if sidebar.hide == True """
+        self.is_removing_sidebar = False
+    def on_sidebar_unhide(self, before_hide, rect_base) -> None:
+        """ if sidebar.hide == False """
+        self.is_removing_sidebar = True
+        self.before_sidebar_hide = before_hide
+        self.sidebar_base_rect = rect_base
+
     def mousebuttonup(self, _: pygame.Event) -> None:
         """ store canvas state """
         if self._redo_stack: self._redo_stack.clear()
         self._undo_stack.append(self.current)
-        self.current = partial(self.do, surf=self.brush._pre_preview)
+
+        surf = self.brush._pre_preview
+        if self.is_removing_sidebar:
+            surf.blit(self.before_sidebar_hide, self.sidebar_base_rect)
+        self.current = partial(self.do, surf=surf)
 
     def undo(self) -> None:
         """ redo append current; blit from undo """
