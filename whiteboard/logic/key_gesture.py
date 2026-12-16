@@ -8,17 +8,25 @@ import pygame
 from config import colour
 from logic.elms_init import Elm
 
-# TODO: key combinations e.g. ctrl+b, ctrl+z, etc
-
 class KeypressHandler:
     """ handle actions for keydown events """
     def __init__(self, event_handler: 'EventHandler'):
         self.events = event_handler
 
+    def _on_canvas_update(self) -> None:
+        self.events.brush.set_reset_preview()
+
     def keydown(self, event: pygame.Event) -> None:
+        mods = pygame.key.get_mods()
+        if (event.key == pygame.K_z) and (mods & pygame.KMOD_CTRL): # undo
+            self.events.undo.undo()
+            self._on_canvas_update()
+        if (event.key == pygame.K_y) and (mods & pygame.KMOD_CTRL): # redo
+            self.events.undo.redo()
+            self._on_canvas_update()
         if event.key in (pygame.K_BACKSPACE, pygame.K_DELETE): # clear
             self.events.display.fill(colour["black"])
-            self.events.brush.set_reset_preview()
+            self._on_canvas_update()
         if event.key == pygame.K_e: # toggle erase
             self.events.brush.toggle_erase()
             self.events.sidebar.toggle_elm_surf_by_id(Elm.ERASE)

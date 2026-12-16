@@ -4,13 +4,13 @@ import pygame
 from logic.key_gesture import KeypressHandler, GestureHandler
 from config import colour
 from logic.elms_init import Elm, init_elms
-from graphics import Brush, Sidebar
+from graphics import Brush, UndoStack, Sidebar
 
 class EventHandler:
     """ handle native events (acting as base class) """
     FPS = 120
     def __init__(self, display: pygame.Surface):
-        self.display, self.brush = display, Brush(display)
+        self.display, self.brush, self.undo = display, Brush(display), UndoStack(display)
         self.sidebar = Sidebar(self.display) # ui_update
         self.sidebar.add_elms(*init_elms(self.display.width // 36))
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
@@ -41,7 +41,8 @@ class EventHandler:
         self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
-        self.brush.draw_preview()
+        if not self.brush.is_drawing:
+            self.brush.draw_preview()
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 
@@ -66,6 +67,8 @@ class EventHandler:
         self.sidebar.mousemotion(event)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
+        if event.button in {4, 5}: return
+        self.undo.mousebuttonup(event)
         if event.touch: return
         # set to non-erase ("white")
         if self.sidebar.slider.is_sliding: 

@@ -12,3 +12,4 @@ config: dict[str, dict[str, int]] = load(f); f.close()
 
 colour = {k: (v, v, v) for k, v in config["rgb"].items()}
 slider_sv = config["hsv"]
+undo_max = config["undo"]["max"]

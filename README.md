@@ -17,6 +17,7 @@ this project is still under development, which means new features are still unde
 | ------- | ------- | ------ |
 | brush size adjustment | scrolling up or down | zooming in or out |
 | brush hue adjustment | ui menu (clicking gray button) |
+| undo/redo | ctrl+z and ctrl+y | TODO |
 | toggle eraser | e key | tapping with four fingers |
 | clear canvas | backspace or delete | swiping three fingers down |
 

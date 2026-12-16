@@ -7,3 +7,6 @@ white = 222
 [hsv] # for hue slider
 s = 0.7
 v = 0.7
+
+[undo]
+max = 16
