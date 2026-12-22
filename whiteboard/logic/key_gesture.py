@@ -18,10 +18,14 @@ class KeypressHandler:
 
     def keydown(self, event: pygame.Event) -> None:
         mods = pygame.key.get_mods()
-        if (event.key == pygame.K_z) and (mods & pygame.KMOD_CTRL): # undo
+        if (mods & pygame.KMOD_CTRL) and (event.key == pygame.K_z): # undo
             self.events.undo.undo()
             self._on_canvas_update()
-        if (event.key == pygame.K_y) and (mods & pygame.KMOD_CTRL): # redo
+        if (
+            mods & pygame.KMOD_CTRL 
+            and mods & pygame.KMOD_SHIFT 
+            and event.key == pygame.K_z
+        ):  # redo
             self.events.undo.redo()
             self._on_canvas_update()
         if event.key in (pygame.K_BACKSPACE, pygame.K_DELETE): # clear
