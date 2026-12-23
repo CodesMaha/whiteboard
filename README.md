@@ -1,3 +1,5 @@
+[<kbd>urdu</kbd>](./README.ur.md)
+
 # whiteboard
 minimalist whiteboard run in the browser.
 
@@ -17,7 +19,7 @@ this project is still under development, which means new features are still unde
 | ------- | ------- | ------ |
 | brush size adjustment | scrolling up or down | zooming in or out |
 | brush hue adjustment | ui menu (clicking gray button) |
-| undo/redo | ctrl+z and ctrl+y | TODO |
+| undo/redo | ctrl+z and ctrl+shift+z | TODO |
 | toggle eraser | e key | tapping with four fingers |
 | clear canvas | backspace or delete | swiping three fingers down |
 
@@ -26,10 +28,11 @@ please do feel free to open issues for or discuss new features or off behaviour.
 # building
 although the static build should already be [hosted online](https://mahacodes.codeberg.page/whiteboard/) using [Codeberg Pages](https://docs.codeberg.org/codeberg-pages/), this is a way to rebuild it locally.
 
-first, `cd` to [project directory](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository). to host it on the browser, build it using `pygbag` and click on the resulting page in http://localhost:8000/.
+first, `cd` to [project directory](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository). to host it on the browser, build it using `pygbag` and click on the resulting page in http://localhost:8000.
 ```bash
 python -m pygbag whiteboard
 ```
+
 same command with [uv](https://docs.astral.sh/uv/pip/environments/):
 ```bash
 uv run python -m pygbag whiteboard
@@ -41,7 +44,7 @@ uv run python -m pygbag whiteboard
 
 alternatively, the [`./src/main.py`](./src/main.py) file can be interpreted natively.
 
-"i want to access my build on another device connected to the same Wi-Fi": use your IPv4 addr as the bind addr (`--bind`) then access the default port `8000` through `http://ADDR:8000`.
+"i want to access my build on another device connected to the same Wi-Fi": use your ipv4 addr as the bind addr (`--bind`) then access the default port `8000` through `http://ADDR:8000`.
 
 # dependencies
 * `pygame-ce` as the graphical library of choice.
