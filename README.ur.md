@@ -3,6 +3,17 @@
 # وائت بورڈ (whiteboard)
 سادہ وائت بورڈ جو برائوزر (browser) میں چلتا ہے۔
 
+<!-- نیچے والی فہرست کو نہ ہاتھ لگانا۔ نئی عنوان کے لیے "ڈاک ٹاک" کا کمانڈ استعمال کرنا -->
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+
+- [خوبیاں](#%D8%AE%D9%88%D8%A8%DB%8C%D8%A7%DA%BA)
+- [بنانا](#%D8%A8%D9%86%D8%A7%D9%86%D8%A7)
+- [انحصار](#%D8%A7%D9%86%D8%AD%D8%B5%D8%A7%D8%B1)
+- [لائسنس (license)](#%D9%84%D8%A7%D8%A6%D8%B3%D9%86%D8%B3-license)
+
+<!-- END doctoc -->
+
 # خوبیاں
 اِس پر کام ابھی بھی ہو رہا ہے، یعنی نئی خصوصیات ابھی آئے گے۔
 
