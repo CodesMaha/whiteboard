@@ -42,7 +42,7 @@ uv run python -m pygbag whiteboard
 
 > if there is undesired scaling applied to the contents, refresh the tab.
 
-alternatively, the [`./src/main.py`](./src/main.py) file can be interpreted natively.
+alternatively, the [`./whiteboard/main.py`](./whiteboard/main.py) file can be interpreted natively.
 
 "i want to access my build on another device connected to the same Wi-Fi": use your ipv4 addr as the bind addr (`--bind`) then access the default port `8000` through `http://ADDR:8000`.
 
