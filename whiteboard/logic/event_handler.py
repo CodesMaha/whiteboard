@@ -50,6 +50,11 @@ class EventHandler:
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 
+    def dropfile(self, event: pygame.Event) -> None:
+        self.display.blit(pygame.image.load(event.file))
+        self.brush.set_reset_preview()
+        self.undo.set_canvas(self.noui_display)
+
     def mousewheel(self, event: pygame.Event) -> None:
         if event.touch: return
         self.brush.is_size_incr = event.y

@@ -54,6 +54,9 @@ class App:
             if event.type == pygame.FINGERUP:
                 self.events.fingerup(event)
 
+            if event.type == pygame.DROPFILE:
+                self.events.dropfile(event)
+
             if event.type == pygame.MOUSEWHEEL:
                 self.events.mousewheel(event)
 
