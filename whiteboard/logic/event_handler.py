@@ -114,8 +114,8 @@ class TouchscreenEventHandler(WebEventHandler):
         super().__init__(display, window)
         # overwrite the ui
         self.sidebar = Sidebar(display)
-        self.sidebar.add_elms(*init_elms(self.display.height // 16))
-        self.sidebar.init_bottom(self.display.height - self.display.height // 16, self.display.height // 48)
+        self.sidebar.add_elms(*init_elms(self.display.height // 20))
+        self.sidebar.init_bottom(self.display.height - self.display.height // 14, self.display.height // 48)
         # dict[finger_id, tuple[dx, dy]] from fingermotion
         self.fingers: dict[int, tuple[int, int] | None] = {}
         self.gestures = GestureHandler(self)
