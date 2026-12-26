@@ -8,7 +8,6 @@ if emscripten:
 from logic.elms_init import Elm, init_elms
 from graphics import Brush, UndoStack, Sidebar
 from asyncio import create_task
-from io import BytesIO
 
 class EventHandler:
     """ handle native events (acting as base class) """
@@ -141,10 +140,13 @@ window.resolvePromise = function* (promise) {
     async def dropfile(self, event_files: list) -> None:
         for f in event_files:
             try:
-                img_buf = await jsiter(window.resolvePromise(f.bytes()))
-                self.display.blit(pygame.image.load(BytesIO(bytes(img_buf))), "image.png")
+                img = bytes(await jsiter(window.resolvePromise(f.bytes())))
             except Exception as exc:
                 window.alert(repr(exc))
+            with open("photo.bin", "wb") as f:
+                f.write(img) # passing in a buf raises RuntimeError, 
+            # so using a filename instead
+            self.display.blit(pygame.image.load("photo.bin"))
         self.brush.set_reset_preview()
 
     def keydown(self, event):
