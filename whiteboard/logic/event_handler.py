@@ -2,9 +2,13 @@
 
 import pygame
 from logic.key_gesture import KeypressHandler, GestureHandler
-from config import colour
+from config import colour, emscripten
+if emscripten:
+    from platform import window, jsiter
 from logic.elms_init import Elm, init_elms
 from graphics import Brush, UndoStack, Sidebar
+from asyncio import create_task
+from io import BytesIO
 
 class EventHandler:
     """ handle native events (acting as base class) """
@@ -105,12 +109,46 @@ class EventHandler:
 class WebEventHandler(EventHandler):
     """ handle web events (from pygbag) """
     FPS = 60 # browser limit
-    def __init__(self, display: pygame.Surface, window):
+    def __init__(self, display: pygame.Surface):
         super().__init__(display)
-        self.window = window
+        # ignore default for .DROPFILE
+        window.eval("""// call with platform.jsiter to get value of a Promise
+window.resolvePromise = function* (promise) { 
+    let res = null; 
+    promise.then((value) => { res = value; }); 
+    while (res == null) { yield; } 
+    yield res;
+}"""
+        )
+        window.document.addEventListener("dragover", self.ignore_dragover)
+        window.document.addEventListener("drop", self.handle_drop)
+
+    def _is_image(self, item) -> bool:
+        return item.kind == "file" and item.type.startswith("image/")
+    def _count_imgs(self, event) -> int:
+        """ return a count of image files in event """
+        return sum(self._is_image(x) for x in event.dataTransfer.items)
+    
+    def ignore_dragover(self, event) -> None:
+        if self._count_imgs(event):
+            event.preventDefault()
+    def handle_drop(self, event) -> None:
+        files = [x.getAsFile() for x in event.dataTransfer.items if self._is_image(x)]
+        if not files: return
+        event.preventDefault()
+        create_task(self.dropfile(files))
+
+    async def dropfile(self, event_files: list) -> None:
+        for f in event_files:
+            try:
+                img_buf = await jsiter(window.resolvePromise(f.bytes()))
+                self.display.blit(pygame.image.load(BytesIO(bytes(img_buf))), "image.png")
+            except Exception as exc:
+                window.alert(repr(exc))
+        self.brush.set_reset_preview()
 
     def keydown(self, event):
-        super().keydown(event)
+        self.keypresses.keydown(event)
         self.keypresses.emscripten_keydown(event)
 
 class TouchscreenEventHandler(WebEventHandler):

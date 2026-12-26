@@ -28,8 +28,8 @@ class App:
         window.canvas.style.imageRendering = "pixelated"
         # TODO: better mobile/touchscreen detection 
         if window.screen.width < window.screen.height:
-            self.events = TouchscreenEventHandler(display, window)
-        else: self.events = WebEventHandler(display, window)
+            self.events = TouchscreenEventHandler(display)
+        else: self.events = WebEventHandler(display)
 
     def native_setup(self) -> None:
         """ extra init for native, local, or direct interpret """
