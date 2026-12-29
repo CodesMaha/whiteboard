@@ -81,8 +81,8 @@ class EventHandler:
 
     def mousebuttonup(self, event: pygame.Event) -> None:
         if event.button in {4, 5}: return
-        self.undo.set_canvas(self.noui_display)
         if event.touch: return
+        self.undo.set_canvas(self.noui_display)
         # set to non-erase ("white")
         if self.sidebar.slider.is_sliding: 
             self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True)
@@ -160,8 +160,8 @@ window.resolvePromise = function* (promise) {
 
 class TouchscreenEventHandler(WebEventHandler):
     """ handle web and touchscreen events (from pygbag) """
-    def __init__(self, display, window):
-        super().__init__(display, window)
+    def __init__(self, display):
+        super().__init__(display)
         # overwrite the ui
         self.sidebar = Sidebar(display)
         self.sidebar.add_elms(*init_elms(self.display.height // 20))
@@ -174,6 +174,7 @@ class TouchscreenEventHandler(WebEventHandler):
         self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
+        self.noui_display = self.brush._pre_preview
         if self.brush.is_size_incr: # when not drawing
             self.brush.draw_preview()
         self.sidebar.draw()
@@ -203,9 +204,14 @@ class TouchscreenEventHandler(WebEventHandler):
             self.gestures.multigesture_2(event)
 
     def fingerup(self, event):
+        self.undo.set_canvas(self.noui_display)
+        if len(self.fingers) == 2: # undo/redo
+            self.gestures.fingerup_2(event)
+        elif len(self.fingers) == 3:
+            self.gestures.fingerup_3(event)
         self.fingers.pop(event.finger_id, None)
 
-        # at least one finger
+        # at least one finger needed
         if len(self.fingers) > 0: return
         self.brush.is_size_incr = 0
         if self.sidebar.slider.is_sliding:

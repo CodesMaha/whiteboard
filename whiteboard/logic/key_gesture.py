@@ -51,6 +51,9 @@ class GestureHandler:
         self.events = mobile_event_handler
         self.fingers: dict[int, tuple[int, int] | None] = self.events.fingers
 
+    def _on_canvas_update(self) -> None:
+        self.events.brush.set_reset_preview()
+
     def multigesture_2(self, event: pygame.Event) -> None:
         """ incr brush size """
         self.events.brush.is_size_incr = 2 * (event.pinched > 0) - 1
@@ -63,9 +66,17 @@ class GestureHandler:
             dy_positive.append(dxy[1] > 0)
         if all(dy_positive): 
             self.events.display.fill(colour["black"])
-            self.events.brush.set_reset_preview()
+            self._on_canvas_update()
 
     def fingerdown_4(self, _: pygame.Event) -> None:
         """ toggle erase """
         self.events.brush.toggle_erase()
         self.events.sidebar.toggle_elm_surf_by_id(Elm.ERASE)
+
+    def fingerup_2(self, _: pygame.Event) -> None:
+        """ undo """
+        self.events.undo.undo(); self._on_canvas_update()
+
+    def fingerup_3(self, _: pygame.Event) -> None:
+        """ redo """
+        self.events.undo.redo(); self._on_canvas_update()
