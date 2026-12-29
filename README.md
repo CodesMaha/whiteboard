@@ -17,11 +17,12 @@ minimalist whiteboard run in the browser.
 this project is still under development, which means new features are still underway!
 | feature | desktop | mobile |
 | ------- | ------- | ------ |
-| brush size adjustment | scrolling up or down | zooming in or out |
-| brush hue adjustment | ui menu (clicking gray button) |
+| adjust brush size | scrolling up or down | zooming in or out |
+| adjust brush hue | ui menu (clicking gray button) |
 | undo/redo | ctrl+z and ctrl+shift+z | TODO |
 | toggle eraser | e key | tapping with four fingers |
 | clear canvas | backspace or delete | swiping three fingers down |
+| import image | drag and drop | TODO |
 
 please do feel free to open issues for or discuss new features or off behaviour. this especially goes for mobile, because extended testing on mobile is difficult for me.
 

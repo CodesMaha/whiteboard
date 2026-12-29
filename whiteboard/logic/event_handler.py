@@ -9,6 +9,7 @@ from logic.elms_init import Elm, init_elms
 from graphics import Brush, UndoStack, Sidebar
 from asyncio import create_task
 
+
 class EventHandler:
     """ handle native events (acting as base class) """
     FPS = 120
@@ -105,6 +106,7 @@ class EventHandler:
     def fingerup(self, event: pygame.Event) -> None:
         pass
 
+
 class WebEventHandler(EventHandler):
     """ handle web events (from pygbag) """
     FPS = 60 # browser limit
@@ -119,8 +121,8 @@ window.resolvePromise = function* (promise) {
     yield res;
 }"""
         )
-        window.document.addEventListener("dragover", self.ignore_dragover)
-        window.document.addEventListener("drop", self.handle_drop)
+        window.addEventListener("dragover", self.ignore_dragover)
+        window.addEventListener("drop", self.handle_drop)
 
     def _is_image(self, item) -> bool:
         return item.kind == "file" and item.type.startswith("image/")
@@ -129,9 +131,11 @@ window.resolvePromise = function* (promise) {
         return sum(self._is_image(x) for x in event.dataTransfer.items)
     
     def ignore_dragover(self, event) -> None:
+        """ for drop event to fire, prevent default drop """
         if self._count_imgs(event):
             event.preventDefault()
     def handle_drop(self, event) -> None:
+        """ call dropfile for drag-and-drop image importing feature """
         files = [x.getAsFile() for x in event.dataTransfer.items if self._is_image(x)]
         if not files: return
         event.preventDefault()
@@ -150,8 +154,9 @@ window.resolvePromise = function* (promise) {
         self.brush.set_reset_preview()
 
     def keydown(self, event):
-        self.keypresses.keydown(event)
-        self.keypresses.emscripten_keydown(event)
+        super().keydown(event)
+        self.keypresses.emscripten_keydown(event)        
+
 
 class TouchscreenEventHandler(WebEventHandler):
     """ handle web and touchscreen events (from pygbag) """
