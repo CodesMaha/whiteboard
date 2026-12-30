@@ -2,7 +2,7 @@
 
 import pygame
 from logic.key_gesture import KeypressHandler, GestureHandler
-from config import colour, emscripten
+from config import emscripten, colour, root
 if emscripten:
     from platform import window, jsiter
 from logic.elms_init import Elm, init_elms
@@ -112,15 +112,11 @@ class WebEventHandler(EventHandler):
     FPS = 60 # browser limit
     def __init__(self, display: pygame.Surface):
         super().__init__(display)
+
+        with open(f"{root}/logic/javascript.js", "r") as f:
+            window.eval(f.read())
+        
         # ignore default for .DROPFILE
-        window.eval("""// call with platform.jsiter to get value of a Promise
-window.resolvePromise = function* (promise) { 
-    let res = null; 
-    promise.then((value) => { res = value; }); 
-    while (res == null) { yield; } 
-    yield res;
-}"""
-        )
         window.addEventListener("dragover", self.ignore_dragover)
         window.addEventListener("drop", self.handle_drop)
 
