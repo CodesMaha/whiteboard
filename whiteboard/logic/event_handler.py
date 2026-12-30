@@ -6,22 +6,24 @@ from config import emscripten, colour, root
 if emscripten:
     from platform import window, jsiter
 from logic.elms_init import Elm, init_elms
-from graphics import Brush, UndoStack, Sidebar
+from graphics import Brush, UndoStack, Sidebar, Moveable
 from asyncio import create_task
 
 
 class EventHandler:
     """ handle native events (acting as base class) """
     FPS = 120
-    DOUBLE_CLICK_DELAY = 400 # milliseconds
     def __init__(self, display: pygame.Surface):
         self.display = display
         self.brush, self.undo = Brush(display), UndoStack(display)
         self.noui_display = self.display.copy() # canvas behind ui features
+
         self.sidebar = Sidebar(self.display) # ui_update
         self.sidebar.add_elms(*init_elms(self.display.width // 36))
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
+
         self.keypresses = KeypressHandler(self)
+        self.moveable: Moveable = Moveable(display, None)
         self.last_click_ticks: int | None = None
 
     def ui_update(self) -> None:
@@ -53,13 +55,12 @@ class EventHandler:
         if not self.sidebar.hide:
             self.noui_display.blit(self.sidebar.before_hide, self.sidebar.rect_base)
         self.brush.draw_preview()
+        self.moveable.show()
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 
     def dropfile(self, event: pygame.Event) -> None:
-        self.display.blit(pygame.image.load(event.file))
-        self.brush.set_reset_preview()
-        self.undo.set_canvas(self.noui_display)
+        self.moveable.update_surf(pygame.image.load(event.file))
 
     def double_click(self, event: pygame.Event) -> None:
         print("double click")
@@ -69,18 +70,19 @@ class EventHandler:
         self.brush.is_size_incr = event.y
 
     def mousebuttondown(self, event: pygame.Event) -> None:
+        if event.button in {4, 5}: # shouldnt be able to scroll on btns
+            self.sidebar.clear_clicked(); return
+        
         curr_click_ticks = pygame.time.get_ticks()
         if (
             self.last_click_ticks is not None 
-            and (curr_click_ticks - self.last_click_ticks) < 400
+            and (curr_click_ticks - self.last_click_ticks) < 400 # ms
         ):
             self.double_click(event)
         self.last_click_ticks = curr_click_ticks
 
         if event.touch: return
-        if event.button in {4, 5}: # shouldnt be able to scroll on btns
-            self.sidebar.clear_clicked(); return
-        self.brush.is_drawing = True
+        self.brush.is_drawing = self.moveable.is_inactive()
         # not when interacting with sidebar
         self.sidebar.mousebuttonup(event)
         if self.sidebar.clicked:
@@ -93,6 +95,14 @@ class EventHandler:
         self.sidebar.mousemotion(event)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
+        if self.moveable.is_active():
+            self.brush.is_drawing = False
+            self.display.blit(self.moveable._surf, event.pos)
+            self.brush.set_reset_preview()
+            self.moveable.make_inactive()
+            self.undo.set_canvas(self.noui_display)
+            return
+
         if event.touch: return
         if event.button in {4, 5}: return
         self.undo.set_canvas(self.noui_display)

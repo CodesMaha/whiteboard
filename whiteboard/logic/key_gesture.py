@@ -34,6 +34,7 @@ class KeypressHandler:
         if event.key in (pygame.K_BACKSPACE, pygame.K_DELETE): # clear
             self.events.display.fill(colour["black"])
             self._on_canvas_update()
+            # TODO: cleared not added to undo/redo stack (neither from sidebar)
         if event.key == pygame.K_e: # toggle erase
             self.events.brush.toggle_erase()
             self.events.sidebar.toggle_elm_surf_by_id(Elm.ERASE)
