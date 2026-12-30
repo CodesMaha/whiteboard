@@ -1,9 +1,13 @@
 """ load configuration file for usage (only import this) """
 
+from os.path import dirname
 from sys import platform
 from tomllib import load
 
+# cannot rely on cwd
+root = dirname(__file__)
 emscripten = platform == "emscripten"
+
 try:
     f = open("config.toml", "rb")
 except FileNotFoundError:

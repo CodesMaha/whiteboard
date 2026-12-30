@@ -3,9 +3,11 @@ as a bridge between logic and graphics, almost
 """
 
 import pygame
+from config import root
+
 from graphics import Button, Slider
 from enum import IntEnum, auto
-from os.path import isdir, exists
+from os.path import exists
 from glob import glob
 from re import sub
 
@@ -17,22 +19,22 @@ class Elm(IntEnum):
     WHITE = auto()
     HUE = auto()
 
-def get_dir() -> str:
-    return "assets" if isdir("assets") else "whiteboard/assets"
+
 def get_fns(dir: str) -> list[str]:
     return glob(f"{dir}/*.png")
-
 def get_num(fn: str) -> int:
     return int(sub(r"\D", "", fn))
+
 def resize_from_fn(fn: str, sidelength: int) -> pygame.Surface:
     return pygame.transform.scale(
         pygame.image.load(fn).convert_alpha(), (sidelength, sidelength)
     )
 
+
 def init_elms(sidelength: int) -> list[Button | Slider]:
     """ resize square assets to sidelength and return btns + one slider """
     elms: list[Button | Slider] = []
-    assets_dir = get_dir()
+    assets_dir = f"{root}/assets"
     idxes: set[int] = set()
     for fn in sorted(get_fns(assets_dir), key=get_num):
         idx = get_num(fn)
