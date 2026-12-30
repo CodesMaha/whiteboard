@@ -13,6 +13,7 @@ from asyncio import create_task
 class EventHandler:
     """ handle native events (acting as base class) """
     FPS = 120
+    DOUBLE_CLICK_DELAY = 400 # milliseconds
     def __init__(self, display: pygame.Surface):
         self.display = display
         self.brush, self.undo = Brush(display), UndoStack(display)
@@ -21,6 +22,7 @@ class EventHandler:
         self.sidebar.add_elms(*init_elms(self.display.width // 36))
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
         self.keypresses = KeypressHandler(self)
+        self.last_click_ticks: int | None = None
 
     def ui_update(self) -> None:
         """ calls after ui interaction """
@@ -59,11 +61,22 @@ class EventHandler:
         self.brush.set_reset_preview()
         self.undo.set_canvas(self.noui_display)
 
+    def double_click(self, event: pygame.Event) -> None:
+        print("double click")
+
     def mousewheel(self, event: pygame.Event) -> None:
         if event.touch: return
         self.brush.is_size_incr = event.y
 
     def mousebuttondown(self, event: pygame.Event) -> None:
+        curr_click_ticks = pygame.time.get_ticks()
+        if (
+            self.last_click_ticks is not None 
+            and (curr_click_ticks - self.last_click_ticks) < 400
+        ):
+            self.double_click(event)
+        self.last_click_ticks = curr_click_ticks
+
         if event.touch: return
         if event.button in {4, 5}: # shouldnt be able to scroll on btns
             self.sidebar.clear_clicked(); return
@@ -80,8 +93,8 @@ class EventHandler:
         self.sidebar.mousemotion(event)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
-        if event.button in {4, 5}: return
         if event.touch: return
+        if event.button in {4, 5}: return
         self.undo.set_canvas(self.noui_display)
         # set to non-erase ("white")
         if self.sidebar.slider.is_sliding: 
