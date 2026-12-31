@@ -15,8 +15,8 @@ class EventHandler:
     FPS = 120
     def __init__(self, display: pygame.Surface):
         self.display = display
-        self.brush, self.undo = Brush(display), UndoStack(display)
-        self.noui_display = self.display.copy() # canvas behind ui features
+        self.brush = Brush(display)
+        self.undo = UndoStack(self.brush.noui_display)
 
         self.sidebar = Sidebar(self.display) # ui_update
         self.sidebar.add_elms(*init_elms(self.display.width // 36))
@@ -30,12 +30,10 @@ class EventHandler:
         """ calls after ui interaction """
         for id in self.sidebar.clicked:
             if id is Elm.HIDE:
-                self.brush.reset_preview()
-                self.brush.set_reset_preview()
                 self.sidebar.toggle_hide()
             if id is Elm.CLEAR:
-                self.display.fill(colour["black"])
-                self.brush.set_reset_preview()
+                self.brush.noui_display.fill(colour["black"])
+                self.undo.update()
             if id is Elm.ERASE:
                 self.brush.toggle_erase()
                 self.sidebar.toggle_elm_surf_by_id(Elm.ERASE)
@@ -48,14 +46,14 @@ class EventHandler:
 
     def update(self) -> None:
         """ custom calls (flip and sleep outside) """
-        self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
-        self.noui_display = self.brush._pre_preview
-        if not self.sidebar.hide:
-            self.noui_display.blit(self.sidebar.before_hide, self.sidebar.rect_base)
-        self.brush.draw_preview()
+        self.brush.reset_real_display()
+        # "ui" side
+        self.ui_update()
         self.moveable.show()
+        if self.moveable.is_inactive():
+            self.brush.draw_preview()
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 
@@ -97,21 +95,21 @@ class EventHandler:
     def mousebuttonup(self, event: pygame.Event) -> None:
         if self.moveable.is_active():
             self.brush.is_drawing = False
-            self.display.blit(self.moveable._surf, event.pos)
-            self.brush.set_reset_preview()
+            self.brush.noui_display.blit(self.moveable._surf, event.pos)
             self.moveable.make_inactive()
-            self.undo.set_canvas(self.noui_display)
+            self.undo.update()
             return
 
         if event.touch: return
         if event.button in {4, 5}: return
-        self.undo.set_canvas(self.noui_display)
         # set to non-erase ("white")
         if self.sidebar.slider.is_sliding: 
             self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True)
         # dont interact just after drawing
         if self.brush.is_drawing is False:
             self.sidebar.mousebuttonup(event)
+        else: # usually marks the end of a brush stroke
+            self.undo.update()
         self.brush.is_drawing = False
 
     def keydown(self, event: pygame.Event) -> None:
@@ -169,8 +167,7 @@ class WebEventHandler(EventHandler):
             with open("photo.bin", "wb") as f:
                 f.write(img) # passing in a buf raises RuntimeError, 
             # so using a filename instead
-            self.display.blit(pygame.image.load("photo.bin"))
-        self.brush.set_reset_preview()
+            self.moveable.update_surf(pygame.image.load("photo.bin"))
 
     def keydown(self, event):
         super().keydown(event)
@@ -193,7 +190,6 @@ class TouchscreenEventHandler(WebEventHandler):
         self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
-        self.noui_display = self.brush._pre_preview
         if self.brush.is_size_incr: # when not drawing
             self.brush.draw_preview()
         self.sidebar.draw()
@@ -223,7 +219,7 @@ class TouchscreenEventHandler(WebEventHandler):
             self.gestures.multigesture_2(event)
 
     def fingerup(self, event):
-        self.undo.set_canvas(self.noui_display)
+        self.undo.set_canvas(self.brush.noui_display)
         if len(self.fingers) == 2: # undo/redo
             self.gestures.fingerup_2(event)
         elif len(self.fingers) == 3:

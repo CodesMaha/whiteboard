@@ -12,7 +12,7 @@ class Brush:
     SIZE_INCR: int = 2
     def __init__(self, display: pygame.Surface):
         self.display = display
-        self.set_reset_preview()
+        self.noui_display = display.copy()
         self.is_drawing = False
         self.is_erasing = False
         """ decides if self.colour == black (bg) """
@@ -82,15 +82,19 @@ class Brush:
             yield (1 - t) * p0 + (t * p1)
 
     def draw_texture(self) -> None:
-        """ draw texture at mouse pos if is_drawing """
+        """ draw texture at mouse pos if is_drawing, except this does
+        not update self.display but rather .noui_display
+        """
         if (not self.is_drawing) or (self.is_size_incr):
             return
-        self.reset_preview()
         curr_pos = pygame.Vector2(pygame.mouse.get_pos())
         for p in self.de_casteljau(self.prev_pos, curr_pos):
-            self.display.blit(self.texture, self.texture.get_rect(center=p))
+            self.noui_display.blit(self.texture, self.texture.get_rect(center=p))
         self.prev_pos = curr_pos; curr_pos = None
-        self._pre_preview = self.display.copy()
+
+    def reset_real_display(self) -> None:
+        """ reset self.display by replacing with state of .noui_display """
+        self.display.blit(self.noui_display)
 
     def update_texture(self) -> None:
         """ what actually gets drawn onto the display to mimic a brush stroke """
@@ -102,15 +106,7 @@ class Brush:
 
     def draw_preview(self) -> None:
         """ let user preview self.size if self.is_size_incr """
-        self.reset_preview()
         pygame.draw.circle(
             self.display, colour["light_gray"], pygame.mouse.get_pos(), 
             self.size / 2, 2
         )
-    def set_reset_preview(self) -> None:
-        """ copy display before drawing to avoid 
-        brush preview being drawn onto screen """
-        self._pre_preview = self.display.copy()
-    def reset_preview(self) -> None:
-        """ draw over brush preview with saved copy of display """
-        self.display.blit(self._pre_preview)

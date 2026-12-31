@@ -9,24 +9,24 @@ from config import undo_max
 
 class UndoStack:
     """ linear stacks for undo/redo feature """
-    def __init__(self, display: pygame.Surface):
-        self.display = display
+    def __init__(self, noui_display: pygame.Surface):
+        self.display = noui_display
         self._redo_stack: deque[partial[None]] = deque(maxlen=undo_max)
         self._undo_stack = self._redo_stack.copy()
         # empty canvas should be idx 0
         self._undo_stack: list[partial[None]] = deque(maxlen=undo_max)
-        self.current = partial(self.do, surf=display.copy())
+        self.current = partial(self.do, surf=self.display.copy())
 
     def do(self, surf: pygame.Surface) -> None:
         """ blit surf onto .display (create partial of this) """
         self.display.blit(surf, (0, 0))
 
-    def set_canvas(self, canvas: pygame.Surface) -> None:
-        """ store display state before ui (on mousebuttonup) """
+    def update(self) -> None:
+        """ store current noui_display state """
         if self._redo_stack: self._redo_stack.clear()
         self._undo_stack.append(self.current)
 
-        self.current = partial(self.do, surf=canvas)
+        self.current = partial(self.do, surf=self.display.copy())
 
     def undo(self) -> None:
         """ redo append current; blit from undo """

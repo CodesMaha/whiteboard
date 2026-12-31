@@ -130,7 +130,7 @@ class Sidebar:
         self.elms_lookup: dict['Elm', Button | Slider] = {}
         self.clicked: tuple['Elm', ...] = ()
         """ iter over with conditions then clear or = () on update """
-        self.hide = True; self.before_hide = self.display.copy()
+        self.hide = True
 
     def get_finger_p(self, event: pygame.Event) -> tuple[float, float]:
         return self.display.width * event.x, self.display.height * event.y
@@ -138,11 +138,8 @@ class Sidebar:
     def toggle_hide(self) -> None:
         """ hide (or show) all elms, where idx 0 is still drawn """
         self.hide = not self.hide
-        if not self.hide: 
-            self.before_hide = self.display.subsurface(self.rect_base).copy()
-        else:
-            self.display.blit(self.before_hide, self.rect_base)
-            # self.slider.is_sliding = False if allowing multi-finger
+        # self.slider.is_sliding = False if allowing multi-finger
+        # since both hiding and sliding could be done simultaneously then
 
     def add_elm(self, elm: Button | Slider) -> None:
         elm.set_display(self.display)
@@ -199,6 +196,9 @@ class Sidebar:
         self.slider.is_sliding = self.slider.collidepoint(event.pos)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
+        """ checking for button/slider collisions, i.e., 
+        updating self.clicked 
+        """
         if event.button in {4, 5}: return # not when scrolling
         if (self.hide) and (self.elms[0].collidepoint(event.pos)):
             self.clicked = (self.elms[0].id,)
