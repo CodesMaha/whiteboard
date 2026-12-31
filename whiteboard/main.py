@@ -7,7 +7,7 @@ import pygame
 
 class App:
     def __init__(self) -> None:
-        pygame.display.init()
+        pygame.display.init(); pygame.font.init()
         pygame.display.set_caption("whiteboard")
 
         if emscripten:
@@ -69,6 +69,8 @@ class App:
 
             if event.type == pygame.KEYDOWN:
                 self.events.keydown(event)
+            if event.type == pygame.TEXTINPUT:
+                self.events.textinput(event)
 
         self.events.update()
         pygame.display.flip()

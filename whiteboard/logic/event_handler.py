@@ -23,7 +23,7 @@ class EventHandler:
         self.sidebar.init_right(self.display.width - self.display.width // 24, self.display.width // 48)
 
         self.keypresses = KeypressHandler(self)
-        self.moveable: Moveable = Moveable(display, None)
+        self.moveable: Moveable = Moveable(display)
         self.last_click_ticks: int | None = None
 
     def ui_update(self) -> None:
@@ -57,12 +57,6 @@ class EventHandler:
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 
-    def dropfile(self, event: pygame.Event) -> None:
-        self.moveable.update_surf(pygame.image.load(event.file))
-
-    def double_click(self, event: pygame.Event) -> None:
-        print("double click")
-
     def mousewheel(self, event: pygame.Event) -> None:
         if event.touch: return
         self.brush.is_size_incr = event.y
@@ -77,7 +71,9 @@ class EventHandler:
             and (curr_click_ticks - self.last_click_ticks) < 400 # ms
         ):
             self.double_click(event)
-        self.last_click_ticks = curr_click_ticks
+            self.last_click_ticks = None
+        else:
+            self.last_click_ticks = curr_click_ticks
 
         if event.touch: return
         self.brush.is_drawing = self.moveable.is_inactive()
@@ -93,11 +89,11 @@ class EventHandler:
         self.sidebar.mousemotion(event)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
-        if self.moveable.is_active():
-            self.brush.is_drawing = False
-            self.brush.noui_display.blit(self.moveable._surf, event.pos)
+        if self.moveable.is_active() and self.last_click_ticks is not None:
+            self.brush.noui_display.blit(self.moveable.surf, event.pos)
             self.moveable.make_inactive()
             self.undo.update()
+            self.brush.is_drawing = False
             return
 
         if event.touch: return
@@ -112,8 +108,22 @@ class EventHandler:
             self.undo.update()
         self.brush.is_drawing = False
 
+    def dropfile(self, event: pygame.Event) -> None:
+        self.moveable.update_surf(pygame.image.load(event.file))
+
+    def double_click(self, _: pygame.Event) -> None:
+        self.undo.undo() # undo single-click drawn texture
+        self.moveable.accept_text()
+        self.brush.is_drawing = False
+
     def keydown(self, event: pygame.Event) -> None:
-        self.keypresses.keydown(event)
+        if not self.moveable.has_text():
+            self.keypresses.keydown(event)
+        elif event.key == pygame.K_RETURN:
+            self.moveable.push_char("\n")
+
+    def textinput(self, event: pygame.Event) -> None:
+        self.moveable.push_char(event.text)
 
     def fingerdown(self, event: pygame.Event) -> None:
         pass
@@ -219,7 +229,7 @@ class TouchscreenEventHandler(WebEventHandler):
             self.gestures.multigesture_2(event)
 
     def fingerup(self, event):
-        self.undo.set_canvas(self.brush.noui_display)
+        self.undo.update()
         if len(self.fingers) == 2: # undo/redo
             self.gestures.fingerup_2(event)
         elif len(self.fingers) == 3:

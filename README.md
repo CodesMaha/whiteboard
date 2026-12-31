@@ -22,6 +22,7 @@ this project is still under development, which means new features are still unde
 | undo/redo | ctrl+z and ctrl+shift+z | tapping with two/three fingers |
 | toggle eraser | e key | tapping with four fingers |
 | clear canvas | backspace or delete | swiping three fingers down |
+| add text | double click | TODO |
 | import image | drag and drop | TODO |
 
 please do feel free to open issues for or discuss new features or off behaviour. this especially goes for mobile, because extended testing on mobile is difficult for me.
