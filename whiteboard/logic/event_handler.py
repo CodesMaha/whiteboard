@@ -119,6 +119,8 @@ class EventHandler:
     def keydown(self, event: pygame.Event) -> None:
         if not self.moveable.has_text():
             self.keypresses.keydown(event)
+        elif event.key == pygame.K_BACKSPACE:
+            self.moveable.pop_char()
         elif event.key == pygame.K_RETURN:
             self.moveable.push_char("\n")
 
