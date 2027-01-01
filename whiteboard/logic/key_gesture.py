@@ -57,7 +57,8 @@ class GestureHandler:
             if dxy is None: return
             dy_positive.append(dxy[1] > 0)
         if all(dy_positive): 
-            self.events.display.fill(colour["black"])
+            self.events.brush.noui_display.fill(colour["black"])
+            self.events.undo.update()
 
     def fingerdown_4(self, _: pygame.Event) -> None:
         """ toggle erase """

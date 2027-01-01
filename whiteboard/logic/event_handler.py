@@ -94,7 +94,7 @@ class EventHandler:
 
     def mousebuttonup(self, event: pygame.Event) -> None:
         if event.button in {4, 5}: return
-        
+
         if self.moveable.is_active() and self.last_click_ticks is not None:
             self.brush.noui_display.blit(self.moveable.surf, event.pos)
             self.moveable.make_inactive()
@@ -204,9 +204,11 @@ class TouchscreenEventHandler(WebEventHandler):
         self.gestures = GestureHandler(self)
 
     def update(self):
-        self.ui_update()
         self.brush.incr_size()
         self.brush.draw_texture()
+        self.brush.reset_real_display()
+        # "ui" side
+        self.ui_update()
         if self.brush.is_size_incr: # when not drawing
             self.brush.draw_preview()
         self.sidebar.draw()
@@ -232,12 +234,11 @@ class TouchscreenEventHandler(WebEventHandler):
     def multigesture(self, event):
         if event.pinched == 0.0: return
         self.brush.is_drawing = False # no multi-finger drawing
-        if (event.num_fingers == 2): 
+        if event.num_fingers == 2: 
             self.gestures.multigesture_2(event)
 
     def fingerup(self, event):
-        self.undo.update()
-        if len(self.fingers) == 2: # undo/redo
+        if (len(self.fingers) == 2) and not (self.brush.is_size_incr): # undo/redo
             self.gestures.fingerup_2(event)
         elif len(self.fingers) == 3:
             self.gestures.fingerup_3(event)
@@ -250,4 +251,6 @@ class TouchscreenEventHandler(WebEventHandler):
             self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True) # non-erase
         if self.brush.is_drawing is False:
             self.sidebar.all_fingers_up(event)
+        else:
+            self.undo.update()
         self.brush.is_drawing = False
