@@ -61,7 +61,7 @@ class EventHandler:
 
     def mousewheel(self, event: pygame.Event) -> None:
         if event.touch: return
-        if self.moveable.has_text():
+        if self.moveable.is_active():
             self.moveable.is_size_incr = event.y
         else: self.brush.is_size_incr = event.y
 

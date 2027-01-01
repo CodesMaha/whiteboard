@@ -2,6 +2,8 @@
 
 import pygame
 from config import colour
+from graphics import incr_single
+
 from math import ceil
 from typing import Generator
 
@@ -10,6 +12,7 @@ type P = pygame.math.Vector2
 class Brush:
     """ adjustable properties and functions of drawing brush """
     SIZE_INCR: int = 2
+
     def __init__(self, display: pygame.Surface):
         self.display = display
         self.noui_display = display.copy()
@@ -36,11 +39,11 @@ class Brush:
 
     @property
     def size(self) -> int:
-        """ circular brush size, where the minimum is 2 (r=1) """
+        """ circular brush size, but do clamp beforehand """
         return self._size 
     @size.setter
     def size(self, new: int) -> None:
-        self._size = min(max(new, 2), self.display.height)
+        self._size = new
         self.update_texture()
 
     def incr_size(self, incr: int = 0) -> None:
@@ -51,7 +54,12 @@ class Brush:
             return
 
         incr = incr or Brush.SIZE_INCR
-        self.size += self.is_size_incr * ceil(min(incr * (self.size / 20) ** 1.8, 10))
+        self.size = incr_single(
+            size=self.size,
+            abs_incr=Brush.SIZE_INCR,
+            is_size_incr=self.is_size_incr,
+            min_val=Brush.SIZE_INCR, max_val=self.display.height
+        )
 
     @property
     def colour(self) -> tuple[int, int, int]:

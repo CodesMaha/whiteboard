@@ -2,11 +2,17 @@
 
 import pygame
 from config import colour
+from graphics import incr_single, incr_double
+
+from math import ceil
 
 class TextRenderer:
     """ convenience class for text rendering """
-    FONT_SIZE_INCR = 2
-    def __init__(self):
+    SIZE_INCR = 2
+
+    def __init__(self, display_h: int):
+        self.display_h = display_h
+        """ maximum font size """
         self._char_lst: list[str] = []
         """ list of single-character strings """
         self.surf: pygame.Surface | None = None
@@ -16,6 +22,7 @@ class TextRenderer:
 
     @property
     def font_size(self) -> int:
+        """ font size (height) but clamp beforehand """
         return self._size
     @font_size.setter
     def font_size(self, new: int) -> None:
@@ -55,14 +62,18 @@ class TextRenderer:
         if not self.is_size_incr:
             return
 
-        incr = incr or TextRenderer.FONT_SIZE_INCR
-        self.font_size += self.is_size_incr * (incr or TextRenderer.FONT_SIZE_INCR)
-        self._update_surf()
+        self.font_size = incr_single(
+            size=self.font_size, 
+            abs_incr=TextRenderer.SIZE_INCR, 
+            is_size_incr=self.is_size_incr,
+            min_val=TextRenderer.SIZE_INCR, max_val=self.display_h
+        ); self._update_surf()
 
     def _update_font(self) -> None:
         self.font = pygame.font.SysFont(None, self.font_size)
 
     def _update_surf(self) -> None:    
+        """ update font surf using self.text and .font """
         self.surf = self.font.render(
             self.text, True, colour["white"]
         )
@@ -75,17 +86,18 @@ class Moveable(TextRenderer):
         self, display: pygame.Surface, 
         surf: pygame.Surface | None = None
     ):
-        super().__init__()
+        super().__init__(display.height)
         pygame.key.stop_text_input()
 
         self.display = display
         self.surf = surf
+        self.size = 0 if surf is None else surf.get_size()
 
         self._text = None
         self.font_size = Moveable.DEFAULT_FONT_SIZE
 
     def update_surf(self, new: pygame.Surface) -> None:
-        self.surf = new
+        self.og, self.surf = new, new
         pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
     def accept_text(self) -> None:
         self.text = ""
@@ -103,6 +115,30 @@ class Moveable(TextRenderer):
             pygame.key.stop_text_input()
         self.text = None
         pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
+
+    def incr_size(self, incr: int = 0) -> None:
+        """ incr brush size by Brush.SIZE_INCR according
+        to self.is_size_incr
+        """
+        if self.has_text():
+            return super().incr_size(incr)
+        if not self.is_size_incr:
+            return
+
+        try:
+            self.surf = pygame.transform.scale(self.og, incr_double(
+                size=self.surf.size, 
+                abs_incr=Moveable.SIZE_INCR, 
+                is_size_incr=self.is_size_incr,
+                min_val=Moveable.SIZE_INCR, max_val=self.display_h
+            ))
+        except ValueError:
+            print(incr_double(
+                size=self.surf.size, 
+                abs_incr=Moveable.SIZE_INCR, 
+                is_size_incr=self.is_size_incr,
+                min_val=Moveable.SIZE_INCR, max_val=self.display_h
+            ))
 
     def show(self) -> None:
         if self.is_inactive(): return # nothing to blit
