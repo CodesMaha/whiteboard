@@ -26,7 +26,7 @@ class TextRenderer:
         return self._size
     @font_size.setter
     def font_size(self, new: int) -> None:
-        self._size = new
+        self._size = ceil(new)
         self._update_font()
 
     @property
