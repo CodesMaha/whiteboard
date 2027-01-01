@@ -5,17 +5,20 @@ from config import colour
 
 class TextRenderer:
     """ convenience class for text rendering """
+    FONT_SIZE_INCR = 2
     def __init__(self):
         self._char_lst: list[str] = []
         """ list of single-character strings """
         self.surf: pygame.Surface | None = None
         """ text surface that can actually get blit """
+        self.is_size_incr = 0
+        """ 0 False; 1 True; -1 decr for self.size """
 
     @property
-    def size(self) -> int:
+    def font_size(self) -> int:
         return self._size
-    @size.setter
-    def size(self, new: int) -> None:
+    @font_size.setter
+    def font_size(self, new: int) -> None:
         self._size = new
         self._update_font()
 
@@ -43,8 +46,19 @@ class TextRenderer:
         self._char_lst.pop()
         self.text = "".join(self._char_lst)
 
+    def incr_size(self, incr: int = 0) -> None:
+        """ incr font size by TextRenderer.SIZE_INCR according
+        to self.is_size_incr
+        """
+        if not self.is_size_incr:
+            return
+
+        incr = incr or TextRenderer.FONT_SIZE_INCR
+        self.font_size += self.is_size_incr * (incr or TextRenderer.FONT_SIZE_INCR)
+        self._update_surf()
+
     def _update_font(self) -> None:
-        self.font = pygame.font.SysFont("Arial", self.size)
+        self.font = pygame.font.SysFont(None, self.font_size)
 
     def _update_surf(self) -> None:    
         self.surf = self.font.render(
@@ -66,7 +80,7 @@ class Moveable(TextRenderer):
         self.surf = surf
 
         self._text = None
-        self.size = Moveable.DEFAULT_FONT_SIZE
+        self.font_size = Moveable.DEFAULT_FONT_SIZE
 
     def update_surf(self, new: pygame.Surface) -> None:
         self.surf = new

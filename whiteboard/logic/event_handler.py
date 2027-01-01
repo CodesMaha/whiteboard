@@ -46,6 +46,7 @@ class EventHandler:
 
     def update(self) -> None:
         """ custom calls (flip and sleep outside) """
+        self.moveable.incr_size()
         self.brush.incr_size()
         self.brush.draw_texture()
         self.brush.reset_real_display()
@@ -54,12 +55,15 @@ class EventHandler:
         self.moveable.show()
         if self.moveable.is_inactive():
             self.brush.draw_preview()
+        self.moveable.is_size_incr = 0
         self.brush.is_size_incr = 0
         self.sidebar.draw()
 
     def mousewheel(self, event: pygame.Event) -> None:
         if event.touch: return
-        self.brush.is_size_incr = event.y
+        if self.moveable.has_text():
+            self.moveable.is_size_incr = event.y
+        else: self.brush.is_size_incr = event.y
 
     def mousebuttondown(self, event: pygame.Event) -> None:
         if event.button in {4, 5}: # shouldnt be able to scroll on btns
@@ -89,6 +93,8 @@ class EventHandler:
         self.sidebar.mousemotion(event)
 
     def mousebuttonup(self, event: pygame.Event) -> None:
+        if event.button in {4, 5}: return
+        
         if self.moveable.is_active() and self.last_click_ticks is not None:
             self.brush.noui_display.blit(self.moveable.surf, event.pos)
             self.moveable.make_inactive()
@@ -97,7 +103,6 @@ class EventHandler:
             return
 
         if event.touch: return
-        if event.button in {4, 5}: return
         # set to non-erase ("white")
         if self.sidebar.slider.is_sliding: 
             self.sidebar.set_elm_surf_by_id(Elm.ERASE, original=True)
