@@ -7,12 +7,14 @@ from graphics import incr_single, incr_double
 from math import ceil
 
 class TextRenderer:
-    """ convenience class for text rendering """
+    """ convenience class for text rendering, using a list to
+    store characters from key input (access with push/pop_char)
+    """
     SIZE_INCR = 2
 
     def __init__(self, display_h: int):
         self.display_h = display_h
-        """ maximum font size """
+        """ maximum font size (height) """
         self._char_lst: list[str] = []
         """ list of single-character strings """
         self.surf: pygame.Surface | None = None
@@ -23,10 +25,10 @@ class TextRenderer:
     @property
     def font_size(self) -> int:
         """ font size (height) but clamp beforehand """
-        return self._size
+        return self._font_size
     @font_size.setter
     def font_size(self, new: int) -> None:
-        self._size = ceil(new)
+        self._font_size = ceil(new)
         self._update_font()
 
     @property
@@ -50,6 +52,7 @@ class TextRenderer:
         self._char_lst.append(char)
         self.text = "".join(self._char_lst)
     def pop_char(self) -> None:
+        """ pop last character (doesn't raise) """
         # TODO: detect calls when keys are held down
         if not self._char_lst: return
         self._char_lst.pop()
@@ -80,6 +83,10 @@ class TextRenderer:
 
 
 class Moveable(TextRenderer):
+    """ has .surf (which can be rendered from .text) attribute that can 
+    be blitted onto display (caller controls canvas) using .show. basically 
+    stores the surface (or text too) to allow it to be moved around
+    """
     DEFAULT_FONT_SIZE = 16
 
     def __init__(
@@ -93,8 +100,8 @@ class Moveable(TextRenderer):
         self.surf = surf
         self.size = 0 if surf is None else surf.get_size()
 
-        self._text = None
         self.font_size = Moveable.DEFAULT_FONT_SIZE
+        self._text = None
 
     def update_surf(self, new: pygame.Surface) -> None:
         self.og, self.surf = new, new
