@@ -43,6 +43,8 @@ class TextRenderer:
         self._char_lst.append(char)
         self.text = "".join(self._char_lst)
     def pop_char(self) -> None:
+        # TODO: detect calls when keys are held down
+        if not self._char_lst: return
         self._char_lst.pop()
         self.text = "".join(self._char_lst)
 
